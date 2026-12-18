@@ -15,28 +15,33 @@ function choiceGroup(name, label, options, id, selected) {
     </div>
   </fieldset>`;
 }
-function productPrice(spec, origin = "lab-grown", lang = "en") {
+function productPrice(spec, origin = "lab-grown", lang = "en", note = "") {
   const t = catalogLabels[lang];
   const price = origin === "natural" ? spec.naturalPrice : origin === "lab-grown" ? spec.price : "";
   if (price === "" || price === undefined || price === null) return t.request;
   const amount = new Intl.NumberFormat(lang === "ko" ? "ko-KR" : "en-IE", {
     style: "currency", currency: spec.currency, minimumFractionDigits: 0, maximumFractionDigits: 0,
   }).format(price);
-  return `${t.starts} ${amount}`;
+  return `${t.starts} ${amount}${note ? ` ${note}` : ""}`;
+}
+function productDetailPrice(product, origin, lang) {
+  const excluded = [3, 5, 6]; // Ligne de Lumière and both Céleste pieces.
+  const note = excluded.includes(product.n) ? "" : catalogLabels[lang].goldPriceNote;
+  return productPrice(product.spec, origin, lang, note);
 }
 function wishlistHeart(n, lang = "en", wishlist = []) {
   const wished = wishlist.includes(n);
   const title = wished ? uiText[lang].removeWish : uiText[lang].addWish;
   return `<button type="button" class="wishlist-heart${wished ? " is-saved" : ""}" data-wish="${n}" aria-pressed="${wished}" aria-label="${title}" title="${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>`;
 }
-function catalogDetails(spec, id, lang) {
+function catalogDetails(product, id, lang) {
   const o = jewelryOptions[lang];
   return `<div class="catalog-details">
-    <section class="product-specifications"><h3>${uiText[lang].specifications}</h3>${collectionCardSpecs(spec, lang)}</section>
+    <section class="product-specifications"><h3>${uiText[lang].specifications}</h3>${collectionCardSpecs(product.spec, lang)}</section>
     <div class="jewelry-choices">
       ${choiceGroup("diamond-origin", o.origin, [["lab-grown", o.lab], ["natural", o.natural]], id, "lab-grown")}
     </div>
-    <p class="catalog-price" id="product-price-${id}" aria-live="polite">${productPrice(spec, undefined, lang)}</p>
+    <p class="catalog-price" id="product-price-${id}" aria-live="polite">${productDetailPrice(product, undefined, lang)}</p>
   </div>`;
 }
 function productRecord(n, lang = "en") {
@@ -101,5 +106,6 @@ export {
   collectionCardSpecs,
   collectionCard,
   productPrice,
+  productDetailPrice,
   wishlistHeart,
 };
