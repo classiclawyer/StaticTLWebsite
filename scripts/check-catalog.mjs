@@ -12,6 +12,7 @@ import { shareUrl, encodeShare } from "../assets/js/features/sharing.js";
 import { importSharedSelections } from "../assets/js/features/shared-selections.js";
 import { readSelectedInquiry } from "../assets/js/features/selected-inquiry.js";
 import { bindProductEvents } from "../assets/js/features/product-events.js";
+import { picturedGold } from "../assets/js/content/catalog.js";
 
 assert.equal(productIds.size, products.length, "Unique product IDs");
 for (const product of products) {
@@ -42,7 +43,7 @@ for (const product of products) {
     }
     if (product["gold-purity"] === "Pt900") assert.ok(html.includes(language==="ko" ? "금속" : "Metal"));
     if (product["center-kind"] && record.spec.center) assert.ok(html.includes(language==="ko" ? "중심 보석" : "Center stone"));
-    const cart = [{n,origin:defaultOrigin(n,language),color:product["diamond-color"]||"other",gold:product["gold-color"],size:"consult",qty:1}];
+    const cart = [{n,origin:defaultOrigin(n,language),color:product["diamond-color"]||"other",gold:picturedGold[n],size:"consult",qty:1}];
     writeLocal("atelier-cart",JSON.stringify(cart));
     assert.equal(readCart().length,1,"Product survives bag reload");
     assert.ok(renderPage("cart",{language,cart}).includes(record.name));

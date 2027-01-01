@@ -165,7 +165,10 @@ const ringCopy = {
   },
 };
 const picturedColor = Object.fromEntries(products.map((product) => [product.id, product["diamond-color"]]));
-const picturedGold = Object.fromEntries(products.map((product) => [product.id, product["gold-color"]]));
+const picturedGold = Object.fromEntries(products.map((product) => [
+  product.id,
+  ["white", "yellow", "rose"].includes(product["gold-color"]) ? product["gold-color"] : "pictured",
+]));
 
 export {
   signatures,
