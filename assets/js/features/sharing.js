@@ -1,5 +1,6 @@
 import { routePath } from "../core/urls.js";
 import { siteOrigin } from "../content/seo.js";
+import { defaultOrigin } from "../content/products.js";
 import { shareText } from "../content/sharing.js";
 import { lang } from "../core/language.js";
 import { readWishlist } from "./wishlist.js";
@@ -29,7 +30,7 @@ function shareUrl(kind, n) {
   const id = `detail-${n}`,
     val = (key) => document.querySelector(`input[name="${key}-${id}"]:checked`)?.value;
   const params = new URLSearchParams({
-    o: val("diamond-origin") || "lab-grown",
+    o: val("diamond-origin") || defaultOrigin(n, lang),
   });
   return `${base}${routePath(`piece-${n}`, lang)}?${params}`;
 }

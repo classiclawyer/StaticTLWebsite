@@ -1,7 +1,8 @@
+import { productRoutes } from "../content/products.js";
 const languages = ["en", "ko"];
 const routes = ["home", "story", "collection", "bespoke", "stones", "contact", "legal", "wishlist", "cart"];
 function validRoute(route) {
-  return routes.includes(route) || /^piece-[1-9]$/.test(route);
+  return routes.includes(route) || productRoutes.includes(route);
 }
 function routePath(route, language = "en") {
   if (!languages.includes(language) || !validRoute(route)) throw new Error("Unknown page");

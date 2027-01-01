@@ -1,3 +1,4 @@
+import { validProductId } from "../content/products.js";
 import { writeWishlist, readWishlist } from "./wishlist.js";
 import { decodeShare } from "./sharing.js";
 import { MAX_CART_ENTRIES, writeCart, readCart } from "./cart.js";
@@ -14,7 +15,7 @@ function importSharedSelections(route, sharedQuery) {
       .get("items")
       .split(",")
       .map(Number)
-      .filter((n) => Number.isInteger(n) && n >= 1 && n <= 9);
+      .filter((n) => validProductId(n));
     writeWishlist([...new Set([...readWishlist(), ...imported])]);
     
     sharedQuery = "";
@@ -33,9 +34,7 @@ function importSharedSelections(route, sharedQuery) {
         .map(([n, origin, color, gold, size, qty]) => ({ n, origin, color, gold, size, qty }));
       const valid = imported.filter(
         (x) =>
-          Number.isInteger(x.n) &&
-          x.n >= 1 &&
-          x.n <= 9 &&
+          validProductId(x.n) &&
           ["natural", "lab-grown", "confirm"].includes(x.origin) &&
           ["white", "pink", "yellow", "blue", "other"].includes(x.color) &&
           ["white", "yellow", "rose", "pictured"].includes(x.gold) &&

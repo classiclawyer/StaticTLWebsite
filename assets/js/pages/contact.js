@@ -1,6 +1,6 @@
 import { uiText } from "../content/ui.js";
 import { copy } from "../content/site.js";
-import { productRecord } from "../components/products.js";
+import { productRecord, originLabel } from "../components/products.js";
 import { jewelryOptions, ringIds, ringCopy } from "../content/catalog.js";
 import { cartText } from "../content/cart.js";
 
@@ -36,8 +36,8 @@ function contactPage(selectedInquiry, lang) {
                     key === "diamond-origin"
                       ? [
                           ["confirm", cartText[lang].confirm],
-                          ["lab-grown", opt.lab],
-                          ["natural", opt.natural],
+                          ["lab-grown", originLabel(selectedInquiry.n, "lab-grown", lang)],
+                          ["natural", originLabel(selectedInquiry.n, "natural", lang)],
                         ]
                       : key === "diamond-color"
                         ? opt.diamond

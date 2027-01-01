@@ -1,7 +1,9 @@
 import { signatures, catalogLabels } from "../content/catalog.js";
 import { collectionCard } from "../components/products.js";
 
-const collectionOrder = [9, 8, 4, 7, 1, 2, 3, 5, 6];
+import { products } from "../content/products.js";
+const originalOrder = [9, 8, 4, 7, 1, 2, 3, 5, 6];
+const collectionOrder = [...originalOrder, ...products.map(p => p.id).filter(id => !originalOrder.includes(id))];
 
 function collectionPage(lang, wishlist = []) {
   return `<section class="container signature-section">

@@ -110,6 +110,46 @@ const imageDimensions = {
   "/assets/images/portraits/tamara-story-portrait.jpg": {
     "width": 1152,
     "height": 1536
+  },
+  "/assets/images/collection/collection-10-editorial.webp": {
+    "width": 1200,
+    "height": 1500
+  },
+  "/assets/images/collection/collection-11-editorial.webp": {
+    "width": 1200,
+    "height": 1500
+  },
+  "/assets/images/collection/collection-12-editorial.webp": {
+    "width": 1122,
+    "height": 1402
+  },
+  "/assets/images/collection/collection-13-editorial.webp": {
+    "width": 1200,
+    "height": 1500
+  },
+  "/assets/images/collection/collection-14-editorial.webp": {
+    "width": 1200,
+    "height": 1500
+  },
+  "/assets/images/collection/collection-15-editorial.webp": {
+    "width": 1200,
+    "height": 1500
+  },
+  "/assets/images/collection/collection-16-editorial.webp": {
+    "width": 1200,
+    "height": 1500
+  },
+  "/assets/images/collection/collection-17-editorial.webp": {
+    "width": 1200,
+    "height": 1500
+  },
+  "/assets/images/collection/collection-18-editorial.webp": {
+    "width": 1200,
+    "height": 1500
+  },
+  "/assets/images/collection/collection-19-editorial.webp": {
+    "width": 1200,
+    "height": 1500
   }
 };
 export { imageDimensions };

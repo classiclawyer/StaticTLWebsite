@@ -6,7 +6,8 @@ import { renderPage } from "../assets/js/core/render-page.js";
 import { routes, routePath } from "../assets/js/core/urls.js";
 
 const root=fileURLToPath(new URL("../", import.meta.url));
-const all=[...routes,...Array.from({length:9},(_,i)=>`piece-${i+1}`)];
+const { productRoutes } = await import("../assets/js/content/products.js");
+const all=[...routes,...productRoutes];
 assert.equal(typeof document,"undefined");
 assert.equal(typeof localStorage,"undefined");
 for (const language of ["en","ko"]) for (const route of all) {
@@ -35,4 +36,4 @@ const css=await readFile(path.join(root,"dist/assets/css/site.css"),"utf8");
 assert.match(css.trimStart(), /^@import url\("https:\/\/fonts\.googleapis\.com\/[^"\n]+"\);/);
 const csp=config.headers[0].headers.find(h=>h.key==="Content-Security-Policy").value;
 assert.ok(!csp.includes("unsafe-inline")&&!csp.includes("unsafe-eval"));
-console.log("PASS independent rendering, main headings, image dimensions/alt text, local links/assets and security configuration across 36 pages");
+console.log("PASS independent rendering, main headings, image dimensions/alt text, local links/assets and security configuration across all catalog pages");
