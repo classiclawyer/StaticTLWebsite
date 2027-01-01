@@ -107,4 +107,4 @@ The sheet no longer has a gold-weight column. Existing published gold weights ar
 
 ## Other pending work
 
-PR #31 (14K starting-price notes) is still open and is not included in this branch. New product pages use the metal stated in the sheet, including Pt900.
+PR #31 (14K starting-price notes) has been merged into this branch. Its note remains limited to the six originally intended pieces (IDs 1, 2, 4, 7, 8, 9); none of the new pieces inherits the note. New product pages use the metal stated in the sheet, including Pt900.

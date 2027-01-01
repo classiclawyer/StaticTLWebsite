@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { products, productIds, productRoutes, validProductId, availableOrigins, defaultOrigin } from "../assets/js/content/products.js";
 import { routePath, validRoute, locationRoute } from "../assets/js/core/urls.js";
-import { productRecord, productPrice } from "../assets/js/components/products.js";
+import { productRecord, productPrice, productDetailPrice } from "../assets/js/components/products.js";
 import { renderPage } from "../assets/js/core/render-page.js";
 import { setLanguage } from "../assets/js/core/language.js";
 import { writeLocal } from "../assets/js/core/storage.js";
@@ -11,6 +11,7 @@ import { readCart } from "../assets/js/features/cart.js";
 import { shareUrl, encodeShare } from "../assets/js/features/sharing.js";
 import { importSharedSelections } from "../assets/js/features/shared-selections.js";
 import { readSelectedInquiry } from "../assets/js/features/selected-inquiry.js";
+import { bindProductEvents } from "../assets/js/features/product-events.js";
 
 assert.equal(productIds.size, products.length, "Unique product IDs");
 for (const product of products) {
@@ -29,6 +30,12 @@ for (const product of products) {
     assert.ok(html.includes(record.name));
     assert.ok(html.includes(`src="/${product.image}"`));
     assert.ok(html.includes(productPrice(record.spec,defaultOrigin(n,language),language)));
+    const note = [1,2,4,7,8,9].includes(n) ? (language === "ko" ? " (14K 골드 기준)" : " (in 14K gold)") : "";
+    assert.ok(html.includes(`aria-live="polite">${productDetailPrice(record,undefined,language)}</p>`));
+    for (const origin of origins) {
+      assert.equal(productDetailPrice(record,origin,language),productPrice(record.spec,origin,language)+note);
+    }
+    if (!note) assert.ok(!html.includes(language === "ko" ? "(14K 골드 기준)" : "(in 14K gold)"));
     assert.ok(!html.includes("https://drive.google.com/"));
     for (const origin of ["lab-grown","natural"]) {
       assert.equal(html.includes(`value="${origin}"`),origins.includes(origin));
@@ -41,6 +48,20 @@ for (const product of products) {
     assert.ok(renderPage("cart",{language,cart}).includes(record.name));
     writeLocal("atelier-wishlist",JSON.stringify([n,9999,0]));
     assert.deepEqual(readWishlist(),[n]);
+    const displayedPrice = { textContent: "" };
+    let selectedOrigin = defaultOrigin(n,language), changeOrigin;
+    globalThis.document = {
+      getElementById: id => id === `product-price-detail-${n}` ? displayedPrice : null,
+      querySelector: selector => selector === `input[name="diamond-origin-detail-${n}"]:checked` ? {value:selectedOrigin} : null,
+      querySelectorAll: selector => selector.startsWith(".product-detail") ? [{addEventListener: (_, listener) => { changeOrigin = listener; }}] : []
+    };
+    bindProductEvents({pieceNumber:[null,String(n)],sharedParams:new URLSearchParams(),render(){}});
+    assert.equal(displayedPrice.textContent,productDetailPrice(record,selectedOrigin,language));
+    for (const origin of origins) {
+      selectedOrigin = origin;
+      changeOrigin();
+      assert.equal(displayedPrice.textContent,productDetailPrice(record,origin,language));
+    }
     globalThis.document = {querySelector:()=>null,getElementById:()=>null};
     assert.equal(new URL(shareUrl("piece",n)).pathname,routePath(route,language));
     assert.equal(new URL(shareUrl("piece",n)).searchParams.get("o"),defaultOrigin(n,language));

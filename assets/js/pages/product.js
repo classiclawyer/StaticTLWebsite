@@ -23,7 +23,7 @@ function productDetail(product, lang, wishlist = []) {
         <h2>${product.name}</h2>
         <p class="product-detail-type">${product.type}</p>
         <p>${product.description}</p>
-        ${catalogDetails(product.spec, `detail-${n}`, lang)}
+        ${catalogDetails(product, `detail-${n}`, lang)}
         <div class="product-purchase-actions">
           <button type="button" class="button fill" data-add-to-cart="selected" data-piece="${n}">
             ${uiText[lang].addBag}
