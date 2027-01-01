@@ -16,7 +16,7 @@ import { labels } from "../content/site.js";
 // Shared HTML rendering has no DOM, storage, or navigation side effects.
 function renderPage(route, { language, wishlist = [], cart = [], selectedInquiry = null }) {
   let markup;
-  const piece = /^piece-([1-9])$/.exec(route);
+  const piece = /^piece-([1-9]\d*)$/.exec(route);
   if (piece) markup = productDetail(productRecord(Number(piece[1]), language), language, wishlist);
   else {
     const pages = {

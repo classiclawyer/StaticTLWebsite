@@ -2,14 +2,14 @@ import { products } from "./products.js";
 
 const signatures = {
   "en": {
-    "heading": "Explore the opening collection",
-    "lead": "Enter the world of Tamara de Launay through nine diamond creations, each an invitation to begin a collection of your own.\n\nMake your chosen design personal with natural or lab-grown diamonds, set in 14k or 18k gold in white, yellow, or rose. For a larger center stone, a change of color, or further bespoke details, we invite you to contact us to explore the possibilities.",
+    "heading": "Explore the collection",
+    "lead": "Enter the world of Tamara de Launay through diamond and colored-gemstone creations, each an invitation to begin a collection of your own.\n\nMake your chosen design personal with natural or lab-grown diamonds, set in 14k or 18k gold in white, yellow, or rose. For a larger center stone, a change of color, or further bespoke details, we invite you to contact us to explore the possibilities.",
     "inquire": "Enquire on Instagram",
     "concepts": "Explore the rest of the collection"
   },
   "ko": {
-    "heading": "오프닝 컬렉션 둘러보기",
-    "lead": "아홉 가지 다이아몬드 주얼리와 함께 Tamara de Launay의 세계로 초대합니다. 당신만의 컬렉션을 시작해 보세요.\n\n천연 또는 랩그로운 다이아몬드를 선택하고, 14K 또는 18K의 화이트, 옐로우, 혹은 로즈 골드로 당신의 취향을 담아보세요. 센터 스톤의 사이즈 및 컬러 변경 등 더욱 섬세한 맞춤 제작을 원하신다면 문의해 주세요. 오직 당신을 위한 주얼리를 함께 완성해 드립니다.",
+    "heading": "컬렉션 둘러보기",
+    "lead": "다이아몬드와 유색 보석 주얼리와 함께 Tamara de Launay의 세계로 초대합니다. 당신만의 컬렉션을 시작해 보세요.\n\n천연 또는 랩그로운 다이아몬드를 선택하고, 14K 또는 18K의 화이트, 옐로우, 혹은 로즈 골드로 당신의 취향을 담아보세요. 센터 스톤의 사이즈 및 컬러 변경 등 더욱 섬세한 맞춤 제작을 원하신다면 문의해 주세요. 오직 당신을 위한 주얼리를 함께 완성해 드립니다.",
     "inquire": "인스타그램 DM 문의",
     "concepts": "컬렉션의 다른 작품"
   }
@@ -165,7 +165,10 @@ const ringCopy = {
   },
 };
 const picturedColor = Object.fromEntries(products.map((product) => [product.id, product["diamond-color"]]));
-const picturedGold = Object.fromEntries(products.map((product) => [product.id, product["gold-color"]]));
+const picturedGold = Object.fromEntries(products.map((product) => [
+  product.id,
+  ["white", "yellow", "rose"].includes(product["gold-color"]) ? product["gold-color"] : "pictured",
+]));
 
 export {
   signatures,

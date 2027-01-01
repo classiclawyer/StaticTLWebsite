@@ -1,6 +1,7 @@
+import { productRoutes } from "../assets/js/content/products.js";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-const routes = ["", "story/", "collection/", "bespoke/", "stones/", "contact/", "legal/", ...Array.from({length:9}, (_,i) => `piece-${i+1}/`)];
+const routes = ["", "story/", "collection/", "bespoke/", "stones/", "contact/", "legal/", ...productRoutes.map(route => route + "/")];
 for (const language of ["en", "ko"]) {
   for (const route of routes) {
     const html = await readFile(new URL(`../dist/${language}/${route}index.html`,import.meta.url),"utf8");
@@ -28,7 +29,7 @@ for (const language of ["en", "ko"]) {
   }
 }
 const sitemap = await readFile(new URL("../dist/sitemap.xml",import.meta.url),"utf8");
-assert.equal((sitemap.match(/<loc>/g)||[]).length,32);
+assert.equal((sitemap.match(/<loc>/g)||[]).length, 2 * (7 + productRoutes.length));
 assert.ok(!/\/fr\/|\/cart\/|\/wishlist\//.test(sitemap));
 for (const [, url] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
   assert.equal(new URL(url).origin, "https://tamaradelaunay.com");

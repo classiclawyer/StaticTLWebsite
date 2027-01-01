@@ -2,6 +2,7 @@ import { readLocal, writeLocal } from "../core/storage.js";
 import { ringIds } from "../content/catalog.js";
 import { lang } from "../core/language.js";
 import { productRecord, productDetailPrice } from "../components/products.js";
+import { defaultOrigin } from "../content/products.js";
 
 function bindProductEvents({ pieceNumber, sharedParams, render }) {
   if (pieceNumber) {
@@ -10,7 +11,7 @@ function bindProductEvents({ pieceNumber, sharedParams, render }) {
       names = ["diamond-origin", "diamond-color", "gold-color"];
     const refreshPrice = () => {
       const price = document.getElementById(`product-price-detail-${n}`);
-      const origin = document.querySelector(`input[name="diamond-origin-detail-${n}"]:checked`)?.value || "lab-grown";
+      const origin = document.querySelector(`input[name="diamond-origin-detail-${n}"]:checked`)?.value || defaultOrigin(n, lang);
       if (price) price.textContent = productDetailPrice(productRecord(n, lang), origin, lang);
     };
     try {

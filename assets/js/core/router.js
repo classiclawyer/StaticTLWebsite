@@ -29,7 +29,7 @@ function render() {
   document.getElementById("app").innerHTML = renderPage(current.route, {
     language: lang, wishlist, cart, selectedInquiry: readSelectedInquiry()
   });
-  bindPageEvents({ route: current.route, pieceNumber: /^piece-([1-9])$/.exec(current.route), sharedParams: new URLSearchParams(sharedQuery), render });
+  bindPageEvents({ route: current.route, pieceNumber: /^piece-([1-9]\d*)$/.exec(current.route), sharedParams: new URLSearchParams(sharedQuery), render });
   rewriteLinks(document, lang);
   updateMetadata(current.route, lang);
   if (location.hash || location.pathname === "/" || sharedQuery !== current.query)

@@ -1,9 +1,9 @@
 import { uiText } from "../content/ui.js";
 import { cartText } from "../content/cart.js";
-import { productRecord, productPrice } from "../components/products.js";
+import { productRecord, productPrice, originLabel } from "../components/products.js";
 import { sharePanel } from "../components/sharing.js";
 import { ringSizing, ringSizeDialog } from "../components/ring-sizing.js";
-import { ringIds, jewelryOptions } from "../content/catalog.js";
+import { ringIds } from "../content/catalog.js";
 
 function cartPage(lang, items = []) {
   const t = cartText[lang];
@@ -19,7 +19,7 @@ function cartPage(lang, items = []) {
               const product = productRecord(item.n, lang);
               return `<article class="cart-item">
             <a href="#piece-${item.n}"><img src="${product.image}" alt="${product.name}"></a>
-            <div><h3><a href="#piece-${item.n}">${product.name}</a></h3><p>${item.origin === "natural" ? jewelryOptions[lang].natural : item.origin === "lab-grown" ? jewelryOptions[lang].lab : t.confirm} ${uiText[lang].diamonds}</p>
+            <div><h3><a href="#piece-${item.n}">${product.name}</a></h3><p>${item.origin === "confirm" ? t.confirm : originLabel(item.n, item.origin, lang)}</p>
             <p>${productPrice(product.spec, item.origin, lang)}</p>
             ${ringSizing(item.n, i, item.size ?? "consult", false, lang)}
             <div class="cart-item-actions"><span>× ${item.qty}</span><button type="button" data-remove-cart="${i}">${t.remove}</button></div></div>

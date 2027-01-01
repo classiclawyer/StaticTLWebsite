@@ -1,8 +1,9 @@
+import { validProductId, defaultOrigin } from "../content/products.js";
+import { originLabel } from "../components/products.js";
 import { routePath } from "../core/urls.js";
 import { readLocal, writeLocal } from "../core/storage.js";
 import {
   ringIds,
-  jewelryOptions,
   ringCopy,
   picturedColor,
   picturedGold,
@@ -18,9 +19,7 @@ function readCart() {
       ? items
           .filter(
             (x) =>
-              Number.isInteger(x.n) &&
-              x.n >= 1 &&
-              x.n <= 9 &&
+              validProductId(x.n) &&
               ["natural", "lab-grown", "confirm"].includes(x.origin) &&
               ["white", "pink", "yellow", "blue", "other"].includes(x.color) &&
               ["white", "yellow", "rose", "pictured"].includes(x.gold) &&
@@ -45,10 +44,9 @@ function writeCart(items) {
   if (badge) badge.textContent = saved.reduce((n, x) => n + x.qty, 0) || "";
 }
 function cartVariant(item) {
-  const o = jewelryOptions[lang],
-    t = cartText[lang];
+  const t = cartText[lang];
   const origin =
-    item.origin === "confirm" ? t.confirm : item.origin === "natural" ? o.natural : o.lab;
+    item.origin === "confirm" ? t.confirm : originLabel(item.n, item.origin, lang);
   return `${origin}${ringIds.has(item.n) ? ` · ${ringCopy[lang].variant}: ${Number.isInteger(item.size) ? item.size + " mm" : ringCopy[lang].unsure}` : ""}`;
 }
 function addCart(n, mode) {
@@ -56,8 +54,8 @@ function addCart(n, mode) {
   const checked = (key) => document.querySelector(`input[name="${key}-${id}"]:checked`)?.value;
   const item = {
     n,
-    origin: checked("diamond-origin") || "lab-grown",
-    color: checked("diamond-color") || picturedColor[n],
+    origin: checked("diamond-origin") || defaultOrigin(n, lang),
+    color: checked("diamond-color") || picturedColor[n] || "other",
     gold: checked("gold-color") || picturedGold[n],
     size: ringIds.has(n)
       ? Number(document.getElementById(`ring-size-${n}`)?.value) || "consult"

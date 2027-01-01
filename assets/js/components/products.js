@@ -1,5 +1,5 @@
 import { uiText } from "../content/ui.js";
-import { products } from "../content/products.js";
+import { products, availableOrigins, defaultOrigin } from "../content/products.js";
 import {
   catalogLabels,
   jewelryOptions,
@@ -15,7 +15,8 @@ function choiceGroup(name, label, options, id, selected) {
     </div>
   </fieldset>`;
 }
-function productPrice(spec, origin = "lab-grown", lang = "en", note = "") {
+function productPrice(spec, origin, lang = "en", note = "") {
+  origin ??= spec.price !== "" ? "lab-grown" : "natural";
   const t = catalogLabels[lang];
   const price = origin === "natural" ? spec.naturalPrice : origin === "lab-grown" ? spec.price : "";
   if (price === "" || price === undefined || price === null) return t.request;
@@ -25,8 +26,8 @@ function productPrice(spec, origin = "lab-grown", lang = "en", note = "") {
   return `${t.starts} ${amount}${note ? ` ${note}` : ""}`;
 }
 function productDetailPrice(product, origin, lang) {
-  const excluded = [3, 5, 6]; // Ligne de Lumière and both Céleste pieces.
-  const note = excluded.includes(product.n) ? "" : catalogLabels[lang].goldPriceNote;
+  const pricedIn14K = [1, 2, 4, 7, 8, 9]; // The original six pieces covered by PR #31.
+  const note = pricedIn14K.includes(product.n) ? catalogLabels[lang].goldPriceNote : "";
   return productPrice(product.spec, origin, lang, note);
 }
 function wishlistHeart(n, lang = "en", wishlist = []) {
@@ -35,11 +36,15 @@ function wishlistHeart(n, lang = "en", wishlist = []) {
   return `<button type="button" class="wishlist-heart${wished ? " is-saved" : ""}" data-wish="${n}" aria-pressed="${wished}" aria-label="${title}" title="${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>`;
 }
 function catalogDetails(product, id, lang) {
+  const spec = product.spec;
   const o = jewelryOptions[lang];
+  const n = Number(id.replace("detail-", ""));
+  const origins = availableOrigins(n, lang);
+  const choices = origins.map(origin => [origin, originLabel(n, origin, lang)]);
   return `<div class="catalog-details">
     <section class="product-specifications"><h3>${uiText[lang].specifications}</h3>${collectionCardSpecs(product.spec, lang)}</section>
     <div class="jewelry-choices">
-      ${choiceGroup("diamond-origin", o.origin, [["lab-grown", o.lab], ["natural", o.natural]], id, "lab-grown")}
+      ${choiceGroup("diamond-origin", spec.gemstone ? (lang === "ko" ? "소재" : "Materials") : o.origin, choices, id, defaultOrigin(n, lang))}
     </div>
     <p class="catalog-price" id="product-price-${id}" aria-live="polite">${productDetailPrice(product, undefined, lang)}</p>
   </div>`;
@@ -51,9 +56,9 @@ function productRecord(n, lang = "en") {
   const currency = lang === "ko" ? "KRW" : "EUR";
   const price = product[korean ? "Lab-krw" : "Lab-eur"];
   const naturalPrice = product[korean ? "Nat-krw" : "Nat-eur"];
-  const spec = { price, naturalPrice, currency, gold: product["gold-purity"] };
+  const spec = { price, naturalPrice, currency, gold: product["gold-purity"], gemstone: Boolean(product["center-kind"]) };
   for (const [key, field] of [["goldWeight", "gold"], ["pieces", "melee-count"], ["center", "center-stone"], ["melee", "melee-stone"]]) {
-    if (product[field] !== "" && product[field] !== undefined && product[field] !== null) {
+    if (product[field] !== "" && product[field] !== undefined && product[field] !== null && product[field] !== 0) {
       spec[key] = key === "pieces" ? product[field] : `${product[field]} ${key === "goldWeight" ? "g" : "ct"}`;
     }
   }
@@ -77,10 +82,19 @@ function collectionCardSpecs(spec, lang) {
   ].filter(([, value]) => value !== undefined);
   return `<div class="card-specs">
     <div class="card-spec-row">
-      <span>${uiText[lang].goldPurity}</span><strong>${spec.gold}</strong>
+      <span>${spec.gold?.startsWith("Pt") ? (lang === "ko" ? "금속" : "Metal") : uiText[lang].goldPurity}</span><strong>${spec.gold}</strong>
     </div>
-    ${rows.length ? rows.map(([key, value]) => `<div class="card-spec-row"><span>${t[key]}</span><strong>${value}</strong></div>`).join("") : `<p class="card-spec-pending">${uiText[lang].weightsPending}</p>`}
+    ${rows.length ? rows.map(([key, value]) => `<div class="card-spec-row"><span>${key === "center" && spec.gemstone ? (lang === "ko" ? "중심 보석" : "Center stone") : t[key]}</span><strong>${value}</strong></div>`).join("") : `<p class="card-spec-pending">${uiText[lang].weightsPending}</p>`}
   </div>`;
+}
+function originLabel(n, origin, lang) {
+  const product = products.find(p => p.id === n);
+  if (product?.["center-kind"] === "natural-gemstone")
+    return lang === "ko" ? "천연 보석" : "Natural gemstones";
+  if (product?.["center-kind"] === "recrystallized-gemstone")
+    return lang === "ko" ? "재결정화 보석 · 랩그로운 다이아몬드" : "Recrystallized gemstones · lab-grown diamonds";
+  return (origin === "natural" ? jewelryOptions[lang].natural : jewelryOptions[lang].lab) +
+    (lang === "ko" ? " 다이아몬드" : " diamonds");
 }
 function collectionCard(n, lang, wishlist = []) {
   const piece = productRecord(n, lang),
@@ -106,6 +120,7 @@ export {
   collectionCardSpecs,
   collectionCard,
   productPrice,
+  originLabel,
   productDetailPrice,
   wishlistHeart,
 };
