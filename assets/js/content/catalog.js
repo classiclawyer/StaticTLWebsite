@@ -17,6 +17,7 @@ const signatures = {
 const catalogLabels = {
   en: {
     starts: "from",
+    goldPriceNote: "(in 14K gold)",
     request: "Price on request",
     gold: "gold",
     diamond: "Diamond weight",
@@ -47,6 +48,7 @@ const catalogLabels = {
   },
   ko: {
     starts: "시작가",
+    goldPriceNote: "(14K 골드 기준)",
     request: "가격 문의",
     gold: "골드",
     diamond: "다이아몬드 총중량",
